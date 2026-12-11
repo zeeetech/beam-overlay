@@ -5,6 +5,8 @@
     tools.phx_new.enable = true;
     tools.igniter_new.enable = true;
   };
+  phxNewVersion = toolchain.beamScope.archives.phx_new.version;
+  igniterNewVersion = toolchain.beamScope.archives.igniter_new.version;
 in
   pkgs.runCommand "beam-archives-smoke" {
     nativeBuildInputs = [toolchain];
@@ -15,8 +17,8 @@ in
     mkdir -p "$HOME" "$MIX_HOME" "$HEX_HOME"
 
     mix archive > "$TMPDIR/archives.txt"
-    grep -F "phx_new-1.8.16.ez" "$TMPDIR/archives.txt"
-    grep -F "igniter_new-0.5.35.ez" "$TMPDIR/archives.txt"
+    grep -F "phx_new-${phxNewVersion}.ez" "$TMPDIR/archives.txt"
+    grep -F "igniter_new-${igniterNewVersion}.ez" "$TMPDIR/archives.txt"
     grep -F "hex-" "$TMPDIR/archives.txt"
 
     mix help phx.new > /dev/null
