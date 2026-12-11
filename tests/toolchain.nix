@@ -52,22 +52,43 @@
       major = 4;
     };
   };
+  manifestVersions = dir:
+    map (pkgs.lib.removeSuffix ".json") (
+      pkgs.lib.attrNames (
+        pkgs.lib.filterAttrs
+        (name: type: type == "regular" && pkgs.lib.hasSuffix ".json" name)
+        (builtins.readDir dir)
+      )
+    );
+  latestMatching = prefix: versions: let
+    matching =
+      if prefix == null
+      then versions
+      else
+        builtins.filter (version:
+          version == prefix || pkgs.lib.hasPrefix "${prefix}." version)
+        versions;
+  in
+    pkgs.lib.last (pkgs.lib.sort pkgs.lib.versionOlder matching);
+  otpVersions = manifestVersions ../manifests/erlang-otp;
+  phxNewVersions = manifestVersions ../manifests/archives/phx_new;
+  igniterNewVersions = manifestVersions ../manifests/archives/igniter_new;
 in {
   elixirBinApiRemoved = !(pkgs ? elixir-bin);
   legacyElixirUsesOverlayOtp =
     beam.elixir."1.15.8".erlang.drvPath
     == beam."erlang-otp"."26".drvPath;
-  otpLatestAlias = beam."erlang-otp".latest.version == "29.1.2";
-  otpMajorAlias = beam."erlang-otp"."28".version == "28.5.0.8";
-  otpMinorAlias = beam."erlang-otp"."28.5".version == "28.5.0.8";
+  otpLatestAlias = beam."erlang-otp".latest.version == latestMatching null otpVersions;
+  otpMajorAlias = beam."erlang-otp"."28".version == latestMatching "28" otpVersions;
+  otpMinorAlias = beam."erlang-otp"."28.5".version == latestMatching "28.5" otpVersions;
   otp25Unavailable =
     !(builtins.tryEval (builtins.deepSeq (beam.mkToolchain {
         elixir.enable = false;
         erlang-otp.version = "25";
       })
       true)).success;
-  phoenixArchive = withArchives.beamScope.archives.phx_new.version == "1.8.16";
-  igniterArchive = withArchives.beamScope.archives.igniter_new.version == "0.5.35";
+  phoenixArchive = withArchives.beamScope.archives.phx_new.version == latestMatching null phxNewVersions;
+  igniterArchive = withArchives.beamScope.archives.igniter_new.version == latestMatching null igniterNewVersions;
   phoenixArchiveRequiresCompatibleElixir =
     !(builtins.tryEval (builtins.deepSeq oldElixirWithPhoenix true)).success;
   unknownPhoenixArchiveRejected =
