@@ -248,6 +248,14 @@ The result is a layered Docker image tarball. Additional Docker configuration ca
 - Built on [nixpkgs](https://github.com/NixOS/nixpkgs) Elixir derivation patterns
 - Powered by the amazing [Nix](https://nixos.org/) package manager
 
+## Sponsors
+
+<p align="center">
+  <a href="https://github.com/sponsors/zoedsoupe">
+    <img src="https://raw.githubusercontent.com/zoedsoupe/zoedsoupe/master/sponsorkit/sponsors.svg" alt="Sponsors" />
+  </a>
+</p>
+
 ## License
 
 MIT License - see [LICENSE](LICENSE) for details.
